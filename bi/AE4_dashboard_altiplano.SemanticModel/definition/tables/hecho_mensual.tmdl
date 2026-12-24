@@ -1,0 +1,157 @@
+table hecho_mensual
+	lineageTag: fa55775c-4f8d-42bd-8bd9-099984092313
+
+	column id_hecho
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 617dca19-f449-4fe4-80c1-6deffcfb2bdf
+		summarizeBy: none
+		sourceColumn: id_hecho
+
+		annotation SummarizationSetBy = Automatic
+
+	column aeropuerto
+		dataType: string
+		lineageTag: 75e3c222-ac00-464a-acbd-589a1e88e0f7
+		summarizeBy: none
+		sourceColumn: aeropuerto
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_fecha
+		dataType: int64
+		formatString: 0
+		lineageTag: f0018f76-fb42-4ee9-b3b4-36b4a46d69d7
+		summarizeBy: none
+		sourceColumn: id_fecha
+
+		annotation SummarizationSetBy = Automatic
+
+	column operaciones
+		dataType: int64
+		formatString: 0
+		lineageTag: bb54d404-f775-47fd-90d8-76fcf3f9716c
+		summarizeBy: none
+		sourceColumn: operaciones
+
+		annotation SummarizationSetBy = Automatic
+
+	column horas_mes
+		dataType: int64
+		formatString: 0
+		lineageTag: ac9195f9-bfe8-41ae-b4e2-2de9131ca361
+		summarizeBy: none
+		sourceColumn: horas_mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column ops_por_hora
+		dataType: double
+		formatString: 0.00
+		lineageTag: e8616c01-bb1a-49ab-a91b-445389d54543
+		summarizeBy: none
+		sourceColumn: ops_por_hora
+
+		annotation SummarizationSetBy = Automatic
+
+	column pandemia
+		dataType: boolean
+		lineageTag: aa973c5b-85ee-4836-aab2-471a3dcbf239
+		summarizeBy: none
+		sourceColumn: pandemia
+
+		annotation SummarizationSetBy = Automatic
+
+	column horas_reportadas
+		dataType: double
+		formatString: 0.00
+		lineageTag: fa741814-9884-48bf-b99d-cfcd99eeba55
+		summarizeBy: none
+		sourceColumn: horas_reportadas
+
+		annotation SummarizationSetBy = Automatic
+
+	column usar_clima
+		dataType: boolean
+		lineageTag: 4dcdd8bf-0545-43cd-8936-dc21bf21fc20
+		summarizeBy: none
+		sourceColumn: usar_clima
+
+		annotation SummarizationSetBy = Automatic
+
+	column horas_lifr
+		dataType: double
+		formatString: 0.00
+		lineageTag: 30ad71ee-ebd7-42d4-9f0e-afbeecea1e72
+		summarizeBy: none
+		sourceColumn: horas_lifr
+
+		annotation SummarizationSetBy = Automatic
+
+	column horas_ifr_o_peor
+		dataType: double
+		formatString: 0.00
+		lineageTag: eaa943f1-5467-4daf-8cd9-9c4b1c4de5b3
+		summarizeBy: none
+		sourceColumn: horas_ifr_o_peor
+
+		annotation SummarizationSetBy = Automatic
+
+	column horas_niebla
+		dataType: double
+		formatString: 0.00
+		lineageTag: 0458918e-c67a-4297-a15d-3869b07389d7
+		summarizeBy: none
+		sourceColumn: horas_niebla
+
+		annotation SummarizationSetBy = Automatic
+
+	column horas_tormenta
+		dataType: double
+		formatString: 0.00
+		lineageTag: 535900e2-0bdf-4545-bff3-731b1e37b32c
+		summarizeBy: none
+		sourceColumn: horas_tormenta
+
+		annotation SummarizationSetBy = Automatic
+
+	column anomalia_niebla_pp
+		dataType: double
+		formatString: 0.00
+		lineageTag: c4888b36-b23a-4de1-ba11-9502beb28d9b
+		summarizeBy: none
+		sourceColumn: anomalia_niebla_pp
+
+		annotation SummarizationSetBy = Automatic
+
+	column pasajeros
+		dataType: double
+		formatString: 0.00
+		lineageTag: 8797ddb5-48bd-4e5d-9566-72a0b04aa931
+		summarizeBy: none
+		sourceColumn: pasajeros
+
+		annotation SummarizationSetBy = Automatic
+
+	column pasajeros_expuestos
+		dataType: double
+		formatString: 0.00
+		lineageTag: 6ca432cd-92cf-41f2-abf3-97c2803f7cbc
+		summarizeBy: none
+		sourceColumn: pasajeros_expuestos
+
+		annotation SummarizationSetBy = Automatic
+
+	partition hecho_mensual = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(RutaDatos & "hecho_mensual.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"id_hecho", Int64.Type}, {"aeropuerto", type text}, {"id_fecha", Int64.Type}, {"operaciones", Int64.Type}, {"horas_mes", Int64.Type}, {"ops_por_hora", type number}, {"pandemia", type logical}, {"horas_reportadas", type number}, {"usar_clima", type logical}, {"horas_lifr", type number}, {"horas_ifr_o_peor", type number}, {"horas_niebla", type number}, {"horas_tormenta", type number}, {"anomalia_niebla_pp", type number}, {"pasajeros", type number}, {"pasajeros_expuestos", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

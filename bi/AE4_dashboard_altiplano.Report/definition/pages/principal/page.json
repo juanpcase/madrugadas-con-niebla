@@ -1,0 +1,99 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/1.0.0/schema.json",
+  "name": "principal",
+  "displayName": "Vista principal",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'fondo_principal.png'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "fondo_principal.png"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Fit'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F4F3F0'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "seg_aeropuerto_principal",
+      "target": "mapa_p2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "mapa_p2",
+      "target": "kpi_lifr",
+      "type": "NoFilter"
+    },
+    {
+      "source": "mapa_p2",
+      "target": "kpi_ops",
+      "type": "NoFilter"
+    },
+    {
+      "source": "mapa_p2",
+      "target": "kpi_pax",
+      "type": "NoFilter"
+    },
+    {
+      "source": "mapa_p2",
+      "target": "heatmap_focal",
+      "type": "NoFilter"
+    },
+    {
+      "source": "mapa_p2",
+      "target": "barras_ops_mes",
+      "type": "NoFilter"
+    }
+  ]
+}

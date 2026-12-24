@@ -1,0 +1,11 @@
+aeropuerto,iata,ciudad,nombre,latitud,longitud,elevacion_m,rol
+SKBO,BOG,Bogotá,El Dorado,4.7016,-74.147,2548.0,Principal
+SKRG,MDE,Rionegro,José María Córdova,6.1333,-75.4333,2137.0,Referencia
+SKCL,CLO,Cali,Alfonso Bonilla Aragón,3.5432,-76.3816,969.0,Red nacional
+SKMD,EOH,Medellín,Olaya Herrera,6.22,-75.5905,1499.0,Red nacional
+SKCG,CTG,Cartagena,Rafael Núñez,10.4424,-75.513,1.0,Red nacional
+SKVV,VVC,Villavicencio,La Vanguardia,4.1679,-73.6138,431.0,Red nacional
+SKBQ,BAQ,Barranquilla,Ernesto Cortissoz,10.8896,-74.7808,10.0,Red nacional
+SKSM,SMR,Santa Marta,Simón Bolívar,11.1197,-74.2306,4.0,Red nacional
+SKPE,PEI,Pereira,Matecaña,4.8127,-75.7395,1346.0,Red nacional
+SKBG,BGA,Bucaramanga,Palonegro,7.1,-73.2,1189.0,Red nacional

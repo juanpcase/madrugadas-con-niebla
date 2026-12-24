@@ -1,0 +1,65 @@
+Table hecho_mensual {
+  id_hecho int [pk]
+  aeropuerto varchar
+  id_fecha int
+  operaciones int
+  horas_mes int
+  ops_por_hora float
+  pandemia boolean
+  horas_reportadas float
+  usar_clima boolean
+  horas_lifr float
+  horas_ifr_o_peor float
+  horas_niebla float
+  horas_tormenta float
+  anomalia_niebla_pp float
+  pasajeros float
+  pasajeros_expuestos float
+}
+
+Table hecho_hora {
+  id_hecho_hora int [pk]
+  aeropuerto varchar
+  id_fecha int
+  hora int
+  horas_reportadas int
+  horas_lifr int
+  horas_niebla int
+  ops_expuestas float
+}
+
+Table dim_aeropuerto {
+  aeropuerto varchar [pk]
+  iata varchar
+  ciudad varchar
+  nombre varchar
+  latitud float
+  longitud float
+  elevacion_m float
+  rol varchar
+}
+
+Table dim_fecha {
+  id_fecha int [pk]
+  fecha varchar
+  anio int
+  mes int
+  nombre_mes varchar
+  temporada varchar
+  oni float
+  oni_lag1 float
+  oni_lag2 float
+  oni_lag3 float
+  fase_enso varchar
+}
+
+Table dim_hora {
+  hora int [pk]
+  franja varchar
+}
+
+Ref: hecho_mensual.aeropuerto > dim_aeropuerto.aeropuerto
+Ref: hecho_mensual.id_fecha > dim_fecha.id_fecha
+Ref: hecho_hora.aeropuerto > dim_aeropuerto.aeropuerto
+Ref: hecho_hora.id_fecha > dim_fecha.id_fecha
+Ref: hecho_hora.hora > dim_hora.hora

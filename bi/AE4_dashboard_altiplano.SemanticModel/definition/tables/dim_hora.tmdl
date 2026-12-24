@@ -1,0 +1,32 @@
+table dim_hora
+	lineageTag: 2f49e1c0-1758-4340-9600-37e551ee0280
+
+	column hora
+		dataType: int64
+		formatString: 0
+		lineageTag: 12334d17-61bd-4ad6-a593-4148d91d7276
+		summarizeBy: none
+		sourceColumn: hora
+
+		annotation SummarizationSetBy = Automatic
+
+	column franja
+		dataType: string
+		lineageTag: b44fdb9a-a8cd-451b-83e3-88c875094c6b
+		summarizeBy: none
+		sourceColumn: franja
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_hora = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(RutaDatos & "dim_hora.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"hora", Int64.Type}, {"franja", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

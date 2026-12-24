@@ -1,0 +1,85 @@
+table dim_aeropuerto
+	lineageTag: 10e3b818-1be7-43a0-b051-792c8d7416a9
+
+	column aeropuerto
+		dataType: string
+		lineageTag: c0e9ae85-2837-4232-a935-6c212bd8dba3
+		summarizeBy: none
+		sourceColumn: aeropuerto
+
+		annotation SummarizationSetBy = Automatic
+
+	column iata
+		dataType: string
+		lineageTag: 28a46830-0df4-4b8d-9fa3-ed87e92f26a7
+		summarizeBy: none
+		sourceColumn: iata
+
+		annotation SummarizationSetBy = Automatic
+
+	column ciudad
+		dataType: string
+		lineageTag: c95c01c1-4f7f-40db-9b8a-888381bca95f
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: ciudad
+
+		annotation SummarizationSetBy = Automatic
+
+	column nombre
+		dataType: string
+		lineageTag: 27c9ef4c-46a2-44df-8bbd-8b44da0973b4
+		summarizeBy: none
+		sourceColumn: nombre
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitud
+		dataType: double
+		formatString: 0.00
+		lineageTag: 542aaef4-5116-48e5-ba4d-4f384d871900
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitud
+
+		annotation SummarizationSetBy = Automatic
+
+	column longitud
+		dataType: double
+		formatString: 0.00
+		lineageTag: 1e69ead9-63c0-4970-a34b-dda7050154cd
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitud
+
+		annotation SummarizationSetBy = Automatic
+
+	column elevacion_m
+		dataType: double
+		formatString: 0.00
+		lineageTag: 28cee623-cff6-47be-bc25-b89405c86ee6
+		summarizeBy: none
+		sourceColumn: elevacion_m
+
+		annotation SummarizationSetBy = Automatic
+
+	column rol
+		dataType: string
+		lineageTag: b7d29f70-0fc4-4dcb-8f36-97dd7c1c9b6c
+		summarizeBy: none
+		sourceColumn: rol
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_aeropuerto = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(RutaDatos & "dim_aeropuerto.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"aeropuerto", type text}, {"iata", type text}, {"ciudad", type text}, {"nombre", type text}, {"latitud", type number}, {"longitud", type number}, {"elevacion_m", type number}, {"rol", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,20 @@
+relationship 2e4df28d-2f68-4a06-aeae-ea10dcefcd59
+	fromColumn: hecho_mensual.aeropuerto
+	toColumn: dim_aeropuerto.aeropuerto
+
+relationship ee12e10d-a251-42dc-8ab8-8a129c4e265c
+	fromColumn: hecho_mensual.id_fecha
+	toColumn: dim_fecha.id_fecha
+
+relationship 42c560a7-e66a-42b1-a9fa-427ac79c9e9c
+	fromColumn: hecho_hora.aeropuerto
+	toColumn: dim_aeropuerto.aeropuerto
+
+relationship 9712a70b-cfa6-4ce5-a5f9-81031a83e111
+	fromColumn: hecho_hora.id_fecha
+	toColumn: dim_fecha.id_fecha
+
+relationship 0c13b740-4426-4665-96d5-d92a09f6557a
+	fromColumn: hecho_hora.hora
+	toColumn: dim_hora.hora
+

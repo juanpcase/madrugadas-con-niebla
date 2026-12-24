@@ -1,0 +1,24 @@
+model Model
+	culture: es-CO
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-CO
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["RutaDatos", "hecho_mensual", "hecho_hora", "dim_aeropuerto", "dim_fecha", "dim_hora", "p3_rezagos_oni", "Medidas"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table hecho_mensual
+ref table hecho_hora
+ref table dim_aeropuerto
+ref table dim_fecha
+ref table dim_hora
+ref table p3_rezagos_oni
+ref table Medidas
+
+ref cultureInfo es-CO
+

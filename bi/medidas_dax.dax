@@ -1,0 +1,178 @@
+// =====================================================================
+// Medidas DAX del dashboard "Madrugadas con niebla"
+// Altiplano Aeroportuario S.A.S. · AE4 Visualización de Datos ITM 2026-2
+// Crear una tabla vacía "Medidas" (Inicio > Escribir datos > Cargar) y
+// pegar cada medida con Inicio > Nueva medida. Una medida por bloque.
+// Los porcentajes se calculan como suma de horas / suma de horas
+// reportadas (nunca como promedio de porcentajes).
+// =====================================================================
+
+
+// ---------- 1. Clima mensual (hecho_mensual) -------------------------
+
+% horas LIFR =
+DIVIDE (
+    CALCULATE ( SUM ( hecho_mensual[horas_lifr] ), hecho_mensual[usar_clima] = TRUE () ),
+    CALCULATE ( SUM ( hecho_mensual[horas_reportadas] ), hecho_mensual[usar_clima] = TRUE () )
+) * 100
+
+% horas IFR o peor =
+DIVIDE (
+    CALCULATE ( SUM ( hecho_mensual[horas_ifr_o_peor] ), hecho_mensual[usar_clima] = TRUE () ),
+    CALCULATE ( SUM ( hecho_mensual[horas_reportadas] ), hecho_mensual[usar_clima] = TRUE () )
+) * 100
+
+% horas con niebla =
+DIVIDE (
+    CALCULATE ( SUM ( hecho_mensual[horas_niebla] ), hecho_mensual[usar_clima] = TRUE () ),
+    CALCULATE ( SUM ( hecho_mensual[horas_reportadas] ), hecho_mensual[usar_clima] = TRUE () )
+) * 100
+
+// Referencia para el KPI: la red completa de 10 aeropuertos
+% horas LIFR red =
+CALCULATE ( [% horas LIFR], REMOVEFILTERS ( dim_aeropuerto ) )
+
+Brecha LIFR vs red (pp) =
+[% horas LIFR] - [% horas LIFR red]
+
+// Referencia con flecha de estado: ▼ por debajo de la red, ▲ por encima
+Texto referencia LIFR =
+VAR v = [% horas LIFR]
+VAR r = [% horas LIFR red]
+RETURN
+    IF ( v <= r, "▼ ", "▲ " ) & FORMAT ( ABS ( DIVIDE ( v, r ) - 1 ) * 100, "0" )
+        & IF ( v <= r, " % menos", " % más" ) & " que la red (" & FORMAT ( r, "0.00" ) & " %)"
+
+
+// ---------- 2. Pregunta focal: heatmap mes × hora (hecho_hora) -------
+
+% LIFR (hora) =
+DIVIDE ( SUM ( hecho_hora[horas_lifr] ), SUM ( hecho_hora[horas_reportadas] ) ) * 100
+
+// Valor que se muestra en cada celda del heatmap (1 decimal, sin símbolo, para que quepan 24 columnas)
+LIFR celda =
+[% LIFR (hora)]
+
+// Línea base: % LIFR del aeropuerto en todo el periodo y todas las horas
+Línea base LIFR =
+CALCULATE ( [% LIFR (hora)], REMOVEFILTERS ( dim_fecha ), REMOVEFILTERS ( dim_hora ) )
+
+Desviación vs línea base (pp) =
+IF ( NOT ISBLANK ( [% LIFR (hora)] ), [% LIFR (hora)] - [Línea base LIFR] )
+
+Subtítulo heatmap =
+"Celdas rojas = franjas por encima de la línea base de "
+    & SELECTEDVALUE ( dim_aeropuerto[ciudad], "la selección" ) & " ("
+    & FORMAT ( [Línea base LIFR], "0.00" ) & " % de horas en LIFR)"
+
+
+// ---------- 3. Operaciones expuestas ---------------------------------
+
+// Barras por mes (promedio de los años disponibles), como en la gráfica G1
+Ops expuestas prom. por mes =
+AVERAGEX ( VALUES ( dim_fecha[anio] ), CALCULATE ( SUM ( hecho_hora[ops_expuestas] ) ) )
+
+Promedio mensual ops expuestas =
+CALCULATE (
+    AVERAGEX ( VALUES ( dim_fecha[mes] ), [Ops expuestas prom. por mes] ),
+    REMOVEFILTERS ( dim_fecha[mes], dim_fecha[nombre_mes] )
+)
+
+Color barras mes =
+IF ( [Ops expuestas prom. por mes] > [Promedio mensual ops expuestas], "#D03B3B", "#B4B2AB" )
+
+// KPI: meses con clima suficiente y sin pandemia, llevado a un año
+Ops expuestas por año =
+VAR t =
+    FILTER ( hecho_mensual, hecho_mensual[usar_clima] = TRUE () && hecho_mensual[pandemia] = FALSE () )
+VAR meses = COUNTROWS ( SUMMARIZE ( t, hecho_mensual[id_fecha] ) )
+RETURN
+    DIVIDE ( SUMX ( t, hecho_mensual[horas_lifr] * hecho_mensual[ops_por_hora] ), meses / 12 )
+
+// Referencia del KPI: Rionegro, el aeropuerto de comparación
+Texto referencia ops expuestas =
+"Rionegro: "
+    & FORMAT ( CALCULATE ( [Ops expuestas por año], REMOVEFILTERS ( dim_aeropuerto ), dim_aeropuerto[aeropuerto] = "SKRG" ), "#,0" )
+    & " al año"
+
+
+// ---------- 4. Volumen y priorización (P2) ---------------------------
+
+Ops por hora =
+DIVIDE (
+    CALCULATE ( SUM ( hecho_mensual[operaciones] ), hecho_mensual[pandemia] = FALSE () ),
+    CALCULATE ( SUM ( hecho_mensual[horas_mes] ), hecho_mensual[pandemia] = FALSE () )
+)
+
+Prom. red % IFR o peor =
+AVERAGEX ( ALL ( dim_aeropuerto ), [% horas IFR o peor] )
+
+Prom. red ops por hora =
+AVERAGEX ( ALL ( dim_aeropuerto ), [Ops por hora] )
+
+Cuadrante =
+VAR riesgo = [% horas IFR o peor] >= [Prom. red % IFR o peor]
+VAR volumen = [Ops por hora] >= [Prom. red ops por hora]
+RETURN
+    SWITCH (
+        TRUE (),
+        riesgo && volumen, "Prioridad alta",
+        riesgo, "Riesgo alto, volumen bajo",
+        volumen, "Volumen alto, riesgo bajo",
+        "Prioridad baja"
+    )
+
+Color cuadrante =
+SWITCH (
+    TRUE (),
+    [Cuadrante] = "Prioridad alta", "#D03B3B",
+    SELECTEDVALUE ( dim_aeropuerto[aeropuerto] ) = "SKBO", "#2A78D6",
+    "#B4B2AB"
+)
+
+
+// ---------- 5. Pasajeros expuestos (P5) ------------------------------
+
+Pasajeros expuestos por año =
+VAR t =
+    FILTER (
+        hecho_mensual,
+        hecho_mensual[usar_clima] = TRUE ()
+            && hecho_mensual[pandemia] = FALSE ()
+            && NOT ISBLANK ( hecho_mensual[pasajeros] )
+    )
+VAR meses = COUNTROWS ( SUMMARIZE ( t, hecho_mensual[id_fecha] ) )
+RETURN
+    DIVIDE ( SUMX ( t, hecho_mensual[pasajeros_expuestos] ), meses / 12 )
+
+Prom. red pasajeros expuestos =
+AVERAGEX ( ALL ( dim_aeropuerto ), [Pasajeros expuestos por año] )
+
+Texto referencia pasajeros =
+VAR k = DIVIDE ( [Pasajeros expuestos por año], [Prom. red pasajeros expuestos] )
+RETURN
+    IF ( k >= 1, "▲ ", "▼ " ) & FORMAT ( k, "0.0" ) & " veces el promedio de la red ("
+        & FORMAT ( [Prom. red pasajeros expuestos], "#,0" ) & ")"
+
+// Referencia y codificación del mapa (la rúbrica pide la referencia en cada visual)
+Texto referencia mapa =
+"Tamaño = ops/h · color = % IFR o peor · red: "
+    & FORMAT ( [Prom. red % IFR o peor], "0.0" ) & " % · " & FORMAT ( [Prom. red ops por hora], "0.0" ) & " ops/h"
+
+Color P5 =
+IF ( [Pasajeros expuestos por año] > [Prom. red pasajeros expuestos], "#D03B3B", "#B4B2AB" )
+
+
+// ---------- 6. ENSO y temporada (P4) y rezagos (P3) ------------------
+
+% niebla fase neutral =
+CALCULATE ( [% horas con niebla], dim_fecha[fase_enso] = "Neutral" )
+
+Diferencia vs fase neutral (pp) =
+[% horas con niebla] - [% niebla fase neutral]
+
+Anomalía de niebla (pp) =
+AVERAGE ( hecho_mensual[anomalia_niebla_pp] )
+
+ONI 2 meses antes =
+AVERAGE ( dim_fecha[oni_lag2] )

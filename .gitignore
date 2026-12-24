@@ -1,0 +1,17 @@
+# Datos crudos pesados: se regeneran con notebooks/00_descargar_fuentes.py
+data/raw/*.csv
+!data/raw/registro_descargas.csv
+
+# Credenciales
+credentials*.json
+.env
+
+# Python, Jupyter, Power BI y sistema
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+**/.pbi/
+~$*
+Thumbs.db
+desktop.ini
+.DS_Store

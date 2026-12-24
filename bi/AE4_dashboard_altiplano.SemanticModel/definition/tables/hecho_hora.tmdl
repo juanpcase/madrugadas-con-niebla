@@ -1,0 +1,87 @@
+table hecho_hora
+	lineageTag: bd7f6f16-4dca-4793-9b61-413efc82a30d
+
+	column id_hecho_hora
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 80464ea6-f0e6-449a-a132-0fd502f67b70
+		summarizeBy: none
+		sourceColumn: id_hecho_hora
+
+		annotation SummarizationSetBy = Automatic
+
+	column aeropuerto
+		dataType: string
+		lineageTag: 5c277d8a-b2fd-4b5c-9476-c9093e7d75ba
+		summarizeBy: none
+		sourceColumn: aeropuerto
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_fecha
+		dataType: int64
+		formatString: 0
+		lineageTag: 7278a065-66c7-400d-a0c3-6e53fefa9235
+		summarizeBy: none
+		sourceColumn: id_fecha
+
+		annotation SummarizationSetBy = Automatic
+
+	column hora
+		dataType: int64
+		formatString: 0
+		lineageTag: 9149092b-7a18-446b-bca5-3aedc8b31368
+		summarizeBy: none
+		sourceColumn: hora
+
+		annotation SummarizationSetBy = Automatic
+
+	column horas_reportadas
+		dataType: int64
+		formatString: 0
+		lineageTag: 75cd995b-b0a2-4985-8d58-eea33b796375
+		summarizeBy: none
+		sourceColumn: horas_reportadas
+
+		annotation SummarizationSetBy = Automatic
+
+	column horas_lifr
+		dataType: int64
+		formatString: 0
+		lineageTag: 6785eb07-b352-4d9a-b446-c738ffd2b401
+		summarizeBy: none
+		sourceColumn: horas_lifr
+
+		annotation SummarizationSetBy = Automatic
+
+	column horas_niebla
+		dataType: int64
+		formatString: 0
+		lineageTag: cb466667-e1a1-46ee-8934-4072f94f8efa
+		summarizeBy: none
+		sourceColumn: horas_niebla
+
+		annotation SummarizationSetBy = Automatic
+
+	column ops_expuestas
+		dataType: double
+		formatString: 0.00
+		lineageTag: e1ae87aa-e614-476a-8ebf-f5b75b3de3db
+		summarizeBy: none
+		sourceColumn: ops_expuestas
+
+		annotation SummarizationSetBy = Automatic
+
+	partition hecho_hora = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(RutaDatos & "hecho_hora.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"id_hecho_hora", Int64.Type}, {"aeropuerto", type text}, {"id_fecha", Int64.Type}, {"hora", Int64.Type}, {"horas_reportadas", Int64.Type}, {"horas_lifr", Int64.Type}, {"horas_niebla", Int64.Type}, {"ops_expuestas", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

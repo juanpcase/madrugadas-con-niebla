@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "AE4_dashboard_altiplano"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "0902dd95-ef7e-4379-a695-ce45b5559a1a"
+  }
+}

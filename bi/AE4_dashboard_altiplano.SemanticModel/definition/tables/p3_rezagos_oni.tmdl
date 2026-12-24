@@ -1,0 +1,61 @@
+table p3_rezagos_oni
+	lineageTag: 886cb235-1774-472c-9ccc-b3eb0f6b4c01
+
+	column rezago_meses
+		dataType: int64
+		formatString: 0
+		lineageTag: bb7e9889-4bc3-437d-97f7-fde880515c2a
+		summarizeBy: none
+		sourceColumn: rezago_meses
+
+		annotation SummarizationSetBy = Automatic
+
+	column rho
+		dataType: double
+		formatString: 0.00
+		lineageTag: 1ec09db8-002c-4195-824a-2e6b971fdb80
+		summarizeBy: none
+		sourceColumn: rho
+
+		annotation SummarizationSetBy = Automatic
+
+	column p_valor
+		dataType: double
+		formatString: 0.00
+		lineageTag: 969f5ed9-bd81-432b-b2b8-2050f9ce7d7c
+		summarizeBy: none
+		sourceColumn: p_valor
+
+		annotation SummarizationSetBy = Automatic
+
+	column n
+		dataType: int64
+		formatString: 0
+		lineageTag: 4cc4fe4b-33bb-4593-ba67-5a409124f609
+		summarizeBy: none
+		sourceColumn: n
+
+		annotation SummarizationSetBy = Automatic
+
+	column etiqueta
+		dataType: string
+		lineageTag: 3cafcc53-0237-4652-a30a-ddd90d7f1889
+		summarizeBy: none
+		sourceColumn: etiqueta
+		sortByColumn: rezago_meses
+
+		annotation SummarizationSetBy = Automatic
+
+	partition p3_rezagos_oni = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(RutaDatos & "p3_rezagos_oni.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"rezago_meses", Int64.Type}, {"rho", type number}, {"p_valor", type number}, {"n", Int64.Type}}, "en-US"),
+				    Extra0 = Table.AddColumn(Tipos, "etiqueta", each if [rezago_meses] = 0 then "Mismo mes" else if [rezago_meses] = 1 then "1 mes antes" else Text.From([rezago_meses]) & " meses antes", type text)
+				in
+				    Extra0
+
+	annotation PBI_ResultType = Table
+

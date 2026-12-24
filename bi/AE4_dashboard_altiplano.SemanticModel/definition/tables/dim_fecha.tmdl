@@ -1,0 +1,125 @@
+table dim_fecha
+	lineageTag: 9afeaad4-789a-4c72-bd65-1f5549815776
+
+	column id_fecha
+		dataType: int64
+		formatString: 0
+		lineageTag: 0050802a-2284-498f-aaef-537fafd27293
+		summarizeBy: none
+		sourceColumn: id_fecha
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 7512597b-ec07-4f38-b5f0-d4cfb8a32a8c
+		summarizeBy: none
+		sourceColumn: fecha
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column anio
+		dataType: int64
+		formatString: 0
+		lineageTag: af46d4d5-9816-48b3-8daa-672b49311908
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes
+		dataType: int64
+		formatString: 0
+		lineageTag: e12c9484-0da0-4df9-8d64-ad5a810c6c94
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column nombre_mes
+		dataType: string
+		lineageTag: f70f9c5b-4d03-4526-b92b-1cd36ee7532b
+		summarizeBy: none
+		sourceColumn: nombre_mes
+		sortByColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column temporada
+		dataType: string
+		lineageTag: f130d5fe-cad1-4fe8-8ae8-eb85e8fb9a07
+		summarizeBy: none
+		sourceColumn: temporada
+
+		annotation SummarizationSetBy = Automatic
+
+	column oni
+		dataType: double
+		formatString: 0.00
+		lineageTag: 0dde272b-3c4b-4867-b7bb-e945bec830a4
+		summarizeBy: none
+		sourceColumn: oni
+
+		annotation SummarizationSetBy = Automatic
+
+	column oni_lag1
+		dataType: double
+		formatString: 0.00
+		lineageTag: 212c6a35-a24a-46f9-9991-b33dcbcae8b2
+		summarizeBy: none
+		sourceColumn: oni_lag1
+
+		annotation SummarizationSetBy = Automatic
+
+	column oni_lag2
+		dataType: double
+		formatString: 0.00
+		lineageTag: 1a8590bf-d27b-48ec-907c-5d1b64765339
+		summarizeBy: none
+		sourceColumn: oni_lag2
+
+		annotation SummarizationSetBy = Automatic
+
+	column oni_lag3
+		dataType: double
+		formatString: 0.00
+		lineageTag: f3fcee71-102d-4744-858c-1f89138e70ba
+		summarizeBy: none
+		sourceColumn: oni_lag3
+
+		annotation SummarizationSetBy = Automatic
+
+	column fase_enso
+		dataType: string
+		lineageTag: 5334950d-6a48-4d96-8fba-8f9be6042485
+		summarizeBy: none
+		sourceColumn: fase_enso
+		sortByColumn: fase_orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column fase_orden
+		dataType: int64
+		isHidden
+		lineageTag: 177c5046-9df4-40a0-b778-fb463bd2b1b8
+		summarizeBy: none
+		sourceColumn: fase_orden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_fecha = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(RutaDatos & "dim_fecha.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"id_fecha", Int64.Type}, {"fecha", type date}, {"anio", Int64.Type}, {"mes", Int64.Type}, {"nombre_mes", type text}, {"temporada", type text}, {"oni", type number}, {"oni_lag1", type number}, {"oni_lag2", type number}, {"oni_lag3", type number}, {"fase_enso", type text}}, "en-US"),
+				    Extra0 = Table.AddColumn(Tipos, "fase_orden", each if [fase_enso] = "El Niño" then 1 else if [fase_enso] = "Neutral" then 2 else 3, Int64.Type)
+				in
+				    Extra0
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,5 @@
+expression RutaDatos = "C:\ruta\al\repositorio\data\clean\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 29489362-0767-498f-8c46-12532a31ce98
+
+	annotation PBI_ResultType = Text
+

@@ -1,0 +1,201 @@
+table Medidas
+	lineageTag: b32763d4-a890-44b0-aa89-2635cf5b4e8e
+
+	measure '% horas LIFR' =
+			DIVIDE (
+			    CALCULATE ( SUM ( hecho_mensual[horas_lifr] ), hecho_mensual[usar_clima] = TRUE () ),
+			    CALCULATE ( SUM ( hecho_mensual[horas_reportadas] ), hecho_mensual[usar_clima] = TRUE () )
+			) * 100
+		formatString: 0.00" %"
+		lineageTag: 9ff7f460-527a-480c-a40c-0ec605997092
+
+	measure '% horas IFR o peor' =
+			DIVIDE (
+			    CALCULATE ( SUM ( hecho_mensual[horas_ifr_o_peor] ), hecho_mensual[usar_clima] = TRUE () ),
+			    CALCULATE ( SUM ( hecho_mensual[horas_reportadas] ), hecho_mensual[usar_clima] = TRUE () )
+			) * 100
+		formatString: 0.00" %"
+		lineageTag: 79c072c9-40d2-4884-a7b7-f05be3f2be68
+
+	measure '% horas con niebla' =
+			DIVIDE (
+			    CALCULATE ( SUM ( hecho_mensual[horas_niebla] ), hecho_mensual[usar_clima] = TRUE () ),
+			    CALCULATE ( SUM ( hecho_mensual[horas_reportadas] ), hecho_mensual[usar_clima] = TRUE () )
+			) * 100
+		formatString: 0.00" %"
+		lineageTag: 47dde717-7852-4d20-8a10-3b47f3a2446c
+
+	measure '% horas LIFR red' = CALCULATE ( [% horas LIFR], REMOVEFILTERS ( dim_aeropuerto ) )
+		formatString: 0.00" %"
+		lineageTag: 220f1740-7edd-41cf-9794-bd1da74e9fce
+
+	measure 'Brecha LIFR vs red (pp)' = [% horas LIFR] - [% horas LIFR red]
+		formatString: +0.00" pp";-0.00" pp";0.00" pp"
+		lineageTag: 27c4c70f-fc13-47ef-8a79-1133cd752493
+
+	measure 'Texto referencia LIFR' =
+			VAR v = [% horas LIFR]
+			VAR r = [% horas LIFR red]
+			RETURN
+			    IF ( v <= r, "▼ ", "▲ " ) & FORMAT ( ABS ( DIVIDE ( v, r ) - 1 ) * 100, "0" )
+			        & IF ( v <= r, " % menos", " % más" ) & " que la red (" & FORMAT ( r, "0.00" ) & " %)"
+		lineageTag: ecab2a30-f3cc-45b1-ad06-24ca321b39f3
+
+	measure '% LIFR (hora)' = DIVIDE ( SUM ( hecho_hora[horas_lifr] ), SUM ( hecho_hora[horas_reportadas] ) ) * 100
+		formatString: 0.00" %"
+		lineageTag: c5331b5c-05e0-4367-84ca-04f13003ff32
+
+	measure 'LIFR celda' = [% LIFR (hora)]
+		formatString: 0.0
+		lineageTag: 3501c943-6125-4d39-b804-08728fe2c6c3
+
+	measure 'Línea base LIFR' = CALCULATE ( [% LIFR (hora)], REMOVEFILTERS ( dim_fecha ), REMOVEFILTERS ( dim_hora ) )
+		formatString: 0.00" %"
+		lineageTag: 76d20a30-c88d-4b07-82ea-11ffb5c4eff6
+
+	measure 'Desviación vs línea base (pp)' = IF ( NOT ISBLANK ( [% LIFR (hora)] ), [% LIFR (hora)] - [Línea base LIFR] )
+		formatString: +0.00" pp";-0.00" pp";0.00" pp"
+		lineageTag: dd922fdf-f2af-47be-9fc1-26868dd5e685
+
+	measure 'Subtítulo heatmap' =
+			"Celdas rojas = franjas por encima de la línea base de "
+			    & SELECTEDVALUE ( dim_aeropuerto[ciudad], "la selección" ) & " ("
+			    & FORMAT ( [Línea base LIFR], "0.00" ) & " % de horas en LIFR)"
+		lineageTag: 121dbcca-ebdc-404a-8b41-751dccbfd914
+
+	measure 'Ops expuestas prom. por mes' = AVERAGEX ( VALUES ( dim_fecha[anio] ), CALCULATE ( SUM ( hecho_hora[ops_expuestas] ) ) )
+		formatString: #,0
+		lineageTag: 208c755e-75e0-4784-b112-f946b4f8adb3
+
+	measure 'Promedio mensual ops expuestas' =
+			CALCULATE (
+			    AVERAGEX ( VALUES ( dim_fecha[mes] ), [Ops expuestas prom. por mes] ),
+			    REMOVEFILTERS ( dim_fecha[mes], dim_fecha[nombre_mes] )
+			)
+		formatString: #,0
+		lineageTag: baa5acd6-3d30-4c2d-8075-c8a342d75fdf
+
+	measure 'Color barras mes' = IF ( [Ops expuestas prom. por mes] > [Promedio mensual ops expuestas], "#D03B3B", "#B4B2AB" )
+		lineageTag: 483897cb-7b6f-4221-b5e1-d65806834089
+
+	measure 'Ops expuestas por año' =
+			VAR t =
+			    FILTER ( hecho_mensual, hecho_mensual[usar_clima] = TRUE () && hecho_mensual[pandemia] = FALSE () )
+			VAR meses = COUNTROWS ( SUMMARIZE ( t, hecho_mensual[id_fecha] ) )
+			RETURN
+			    DIVIDE ( SUMX ( t, hecho_mensual[horas_lifr] * hecho_mensual[ops_por_hora] ), meses / 12 )
+		formatString: #,0
+		lineageTag: ce549e5b-82f4-4099-84ac-2255a5c2a4d0
+
+	measure 'Texto referencia ops expuestas' =
+			"Rionegro: "
+			    & FORMAT ( CALCULATE ( [Ops expuestas por año], REMOVEFILTERS ( dim_aeropuerto ), dim_aeropuerto[aeropuerto] = "SKRG" ), "#,0" )
+			    & " al año"
+		lineageTag: ea8940b5-ab1e-4a74-8e51-007628e33da9
+
+	measure 'Ops por hora' =
+			DIVIDE (
+			    CALCULATE ( SUM ( hecho_mensual[operaciones] ), hecho_mensual[pandemia] = FALSE () ),
+			    CALCULATE ( SUM ( hecho_mensual[horas_mes] ), hecho_mensual[pandemia] = FALSE () )
+			)
+		formatString: 0.0
+		lineageTag: ae26cdd4-78ff-4c68-b135-f33c48325275
+
+	measure 'Prom. red % IFR o peor' = AVERAGEX ( ALL ( dim_aeropuerto ), [% horas IFR o peor] )
+		formatString: 0.00" %"
+		lineageTag: a343290b-60ba-4f47-bb1d-d41e9ae3a3cb
+
+	measure 'Prom. red ops por hora' = AVERAGEX ( ALL ( dim_aeropuerto ), [Ops por hora] )
+		formatString: 0.0
+		lineageTag: 0835d765-f8b5-4057-9bbe-299e446e7ac2
+
+	measure Cuadrante =
+			VAR riesgo = [% horas IFR o peor] >= [Prom. red % IFR o peor]
+			VAR volumen = [Ops por hora] >= [Prom. red ops por hora]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        riesgo && volumen, "Prioridad alta",
+			        riesgo, "Riesgo alto, volumen bajo",
+			        volumen, "Volumen alto, riesgo bajo",
+			        "Prioridad baja"
+			    )
+		lineageTag: bb3c0cc2-6e3e-42b3-b0bb-993566bc112c
+
+	measure 'Color cuadrante' =
+			SWITCH (
+			    TRUE (),
+			    [Cuadrante] = "Prioridad alta", "#D03B3B",
+			    SELECTEDVALUE ( dim_aeropuerto[aeropuerto] ) = "SKBO", "#2A78D6",
+			    "#B4B2AB"
+			)
+		lineageTag: f5775fe3-7f2d-4569-8ba6-b5afccdcc4c0
+
+	measure 'Pasajeros expuestos por año' =
+			VAR t =
+			    FILTER (
+			        hecho_mensual,
+			        hecho_mensual[usar_clima] = TRUE ()
+			            && hecho_mensual[pandemia] = FALSE ()
+			            && NOT ISBLANK ( hecho_mensual[pasajeros] )
+			    )
+			VAR meses = COUNTROWS ( SUMMARIZE ( t, hecho_mensual[id_fecha] ) )
+			RETURN
+			    DIVIDE ( SUMX ( t, hecho_mensual[pasajeros_expuestos] ), meses / 12 )
+		formatString: #,0
+		lineageTag: 3a0a2ba7-2778-41ad-acaa-62f12cf3d95b
+
+	measure 'Prom. red pasajeros expuestos' = AVERAGEX ( ALL ( dim_aeropuerto ), [Pasajeros expuestos por año] )
+		formatString: #,0
+		lineageTag: b4951aba-fb0d-40af-af10-2bfeb1e5cffc
+
+	measure 'Texto referencia pasajeros' =
+			VAR k = DIVIDE ( [Pasajeros expuestos por año], [Prom. red pasajeros expuestos] )
+			RETURN
+			    IF ( k >= 1, "▲ ", "▼ " ) & FORMAT ( k, "0.0" ) & " veces el promedio de la red ("
+			        & FORMAT ( [Prom. red pasajeros expuestos], "#,0" ) & ")"
+		lineageTag: c409d05b-57e7-4f48-b3be-04c851495cf6
+
+	measure 'Texto referencia mapa' =
+			"Tamaño = ops/h · color = % IFR o peor · red: "
+			    & FORMAT ( [Prom. red % IFR o peor], "0.0" ) & " % · " & FORMAT ( [Prom. red ops por hora], "0.0" ) & " ops/h"
+		lineageTag: a72356cb-d7fa-4725-9a27-baa42a578c8c
+
+	measure 'Color P5' = IF ( [Pasajeros expuestos por año] > [Prom. red pasajeros expuestos], "#D03B3B", "#B4B2AB" )
+		lineageTag: 9b5157db-9cfc-4a13-952c-f0f653cf44d0
+
+	measure '% niebla fase neutral' = CALCULATE ( [% horas con niebla], dim_fecha[fase_enso] = "Neutral" )
+		formatString: 0.00" %"
+		lineageTag: 0b371ec4-76f1-42ca-bfa8-7718ed4c4944
+
+	measure 'Diferencia vs fase neutral (pp)' = [% horas con niebla] - [% niebla fase neutral]
+		formatString: +0.00" pp";-0.00" pp";0.00" pp"
+		lineageTag: 208c6ad4-5d50-4934-939e-da3e9bcdb1ae
+
+	measure 'Anomalía de niebla (pp)' = AVERAGE ( hecho_mensual[anomalia_niebla_pp] )
+		formatString: +0.00" pp";-0.00" pp";0.00" pp"
+		lineageTag: cb6b22ec-1e5d-4167-9f0e-dd358e48a7c4
+
+	measure 'ONI 2 meses antes' = AVERAGE ( dim_fecha[oni_lag2] )
+		formatString: 0.00
+		lineageTag: c3c31062-8ab8-4d9d-95d4-828d49cd3d8a
+
+	column Columna
+		dataType: string
+		isHidden
+		lineageTag: 6940c34a-d7cd-41bd-9673-439b6dfccc41
+		summarizeBy: none
+		sourceColumn: Columna
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Medidas = m
+		mode: import
+		source =
+				let
+				    Origen = #table(type table [Columna = text], {})
+				in
+				    Origen
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,51 @@
+﻿tabla,campo,tipo,descripción,rango / categorías,nulos,unidad,regla de cálculo
+hecho_mensual,id_hecho,int,Identificador único del registro aeropuerto-mes,1 a 1.150,No,—,PK autoincremental
+hecho_mensual,aeropuerto,str,Código OACI del aeropuerto,10 valores (ej. SKBG),No,—,FK → dim_aeropuerto; de aeropuerto_operacion (Aerocivil) y station (METAR)
+hecho_mensual,id_fecha,int,Año y mes del registro,201.701 a 202.607,No,aaaamm,FK → dim_fecha; año × 100 + mes
+hecho_mensual,operaciones,int,"Llegadas + salidas del mes, sin toques y despegues",50 a 35.617,No,operaciones,Suma de totaloperaciones (Aerocivil)
+hecho_mensual,horas_mes,int,Horas calendario del mes,672 a 744,No,horas,Días del mes × 24
+hecho_mensual,ops_por_hora,float,Operaciones promedio por hora del mes,"0,07 a 47,87",No,ops/hora,operaciones / horas_mes
+hecho_mensual,pandemia,bool,Marca si el mes está en la pandemia (mar-2020 a dic-2021),Verdadero / Falso,No,—,Umbral de fecha
+hecho_mensual,horas_reportadas,float,Horas del mes con al menos un reporte METAR válido,1 a 744,Sí (11; 1%),horas,Conteo de horas únicas sin reportes AUTO
+hecho_mensual,usar_clima,bool,Si el mes tiene cobertura de reportes suficiente (≥ 50 % de la mediana del aeropuerto),Verdadero / Falso,No,—,"horas_reportadas / mediana ≥ 0,5"
+hecho_mensual,horas_lifr,float,Horas en categoría LIFR (visibilidad < 1 mi o techo < 500 ft),0 a 60,Sí (11; 1%),horas,Conteo de horas con severidad máxima = LIFR
+hecho_mensual,horas_ifr_o_peor,float,Horas en categoría IFR o LIFR (visibilidad < 3 mi o techo < 1.000 ft),0 a 305,Sí (11; 1%),horas,Conteo de horas IFR + LIFR
+hecho_mensual,horas_niebla,float,Horas con niebla (FG) en el aeródromo,0 a 166,Sí (11; 1%),horas,wxcodes contiene FG y no VCFG
+hecho_mensual,horas_tormenta,float,Horas con tormenta (TS) en el aeródromo,0 a 68,Sí (11; 1%),horas,wxcodes contiene TS y no VCTS
+hecho_mensual,anomalia_niebla_pp,float,Diferencia entre el % de niebla del mes y el promedio de ese mes del calendario en el aeropuerto,"-8,26 a 11,25",Sí (11; 1%),puntos porcentuales,"pct_niebla − promedio(pct_niebla | aeropuerto, mes)"
+hecho_mensual,pasajeros,float,Pasajeros que salen + llegan al aeropuerto en el mes,0 a 3.607.102,Sí (371; 32%),pasajeros,"Suma de pasajeros (origen-destino Aerocivil), IATA → OACI"
+hecho_mensual,pasajeros_expuestos,float,Pasajeros que pasarían por el aeropuerto en horas LIFR,0 a 84.369,Sí (382; 33%),pasajeros,pasajeros × pct_lifr / 100
+hecho_hora,id_hecho_hora,int,Identificador único del registro aeropuerto-mes-hora,1 a 23.964,No,—,PK autoincremental
+hecho_hora,aeropuerto,str,Código OACI del aeropuerto,10 valores (ej. SKBG),No,—,FK → dim_aeropuerto
+hecho_hora,id_fecha,int,Año y mes,201.701 a 202.607,No,aaaamm,FK → dim_fecha
+hecho_hora,hora,int,"Hora local del día (Colombia, UTC−5)",0 a 23,No,hora,FK → dim_hora; hora de valid − 5 h
+hecho_hora,horas_reportadas,int,Días del mes con reporte en esa hora,1 a 31,No,horas,Conteo de horas únicas
+hecho_hora,horas_lifr,int,Horas LIFR en esa hora del día durante el mes,0 a 11,No,horas,Conteo de horas con categoría LIFR
+hecho_hora,horas_niebla,int,Horas con niebla en esa hora del día durante el mes,0 a 24,No,horas,Conteo de horas con FG
+hecho_hora,ops_expuestas,float,Operaciones que coinciden con horas LIFR,"0 a 187,56",No,operaciones,horas_lifr × ops_por_hora del mes
+dim_aeropuerto,aeropuerto,str,Código OACI del aeropuerto,10 valores (ej. SKBO),No,—,PK; estándar OACI
+dim_aeropuerto,iata,str,"Código IATA, usado en la fuente origen-destino",10 valores (ej. BOG),No,—,Tabla de homologación
+dim_aeropuerto,ciudad,str,Ciudad o municipio que sirve el aeropuerto,10 valores (ej. Bogotá),No,—,Manual
+dim_aeropuerto,nombre,str,Nombre oficial del aeropuerto,10 valores (ej. El Dorado),No,—,Manual
+dim_aeropuerto,latitud,float,Latitud de la estación METAR,"3,54 a 11,12",No,grados decimales,Columna lat (METAR)
+dim_aeropuerto,longitud,float,Longitud de la estación METAR,"-76,38 a -73,2",No,grados decimales,Columna lon (METAR)
+dim_aeropuerto,elevacion_m,float,Elevación de la estación,1 a 2.548,No,m s. n. m.,Columna elevation (METAR)
+dim_aeropuerto,rol,str,Papel del aeropuerto en el análisis,Principal · Red nacional · Referencia,No,—,"SKBO = principal, SKRG = referencia, demás = red nacional"
+dim_fecha,id_fecha,int,Año y mes,201.701 a 202.607,No,aaaamm,PK; año × 100 + mes
+dim_fecha,fecha,date,Primer día del mes,2017-01-01 a 2026-07-01,No,aaaa-mm-dd,Construida desde año y mes
+dim_fecha,anio,int,Año,2.017 a 2.026,No,año,—
+dim_fecha,mes,int,Número del mes,1 a 12,No,mes,—
+dim_fecha,nombre_mes,str,Abreviatura del mes en español,12 valores (ej. Ene),No,—,Mapeo 1 → Ene … 12 → Dic
+dim_fecha,temporada,str,Temporada climática andina,Lluviosa · Seca,No,—,Lluviosa = mar–may y sep–nov; resto = seca
+dim_fecha,oni,float,Índice Oceánico El Niño del trimestre centrado en el mes,"-1,11 a 1,99",No,°C,ANOM (NOAA); trimestre → mes central
+dim_fecha,oni_lag1,float,ONI de 1 mes antes,"-1,11 a 1,99",No,°C,shift(1) de oni
+dim_fecha,oni_lag2,float,ONI de 2 meses antes,"-1,11 a 1,99",No,°C,shift(2) de oni
+dim_fecha,oni_lag3,float,ONI de 3 meses antes,"-1,11 a 1,99",No,°C,shift(3) de oni
+dim_fecha,fase_enso,str,Fase del fenómeno ENSO,El Niño · La Niña · Neutral,No,—,"El Niño si oni ≥ 0,5; La Niña si oni ≤ −0,5; resto Neutral"
+dim_hora,hora,int,Hora local del día,0 a 23,No,hora,PK; 0 a 23
+dim_hora,franja,str,Franja horaria del día,Madrugada (4–8) · Mañana (9–12) · Noche (0–3) · Noche (19–23) · Tarde (13–18),No,—,"0–3 y 19–23 noche, 4–8 madrugada, 9–12 mañana, 13–18 tarde"
+medidas (Power BI),% horas LIFR,medida DAX,Porcentaje de horas reportadas en LIFR,Según el filtro,—,% / pp / operaciones,SUM(horas_lifr) / SUM(horas_reportadas) × 100
+medidas (Power BI),% horas IFR o peor,medida DAX,Porcentaje de horas restringidas,Según el filtro,—,% / pp / operaciones,SUM(horas_ifr_o_peor) / SUM(horas_reportadas) × 100
+medidas (Power BI),% horas con niebla,medida DAX,Porcentaje de horas con niebla,Según el filtro,—,% / pp / operaciones,SUM(horas_niebla) / SUM(horas_reportadas) × 100
+medidas (Power BI),Desviación vs línea base (pp),medida DAX,Diferencia del % LIFR del filtro actual frente al % LIFR de todo el periodo del aeropuerto,Según el filtro,—,% / pp / operaciones,"[% horas LIFR] − CALCULATE([% horas LIFR], ALL(dim_fecha), ALL(dim_hora))"
+medidas (Power BI),Operaciones expuestas,medida DAX,Operaciones que coinciden con horas LIFR,Según el filtro,—,% / pp / operaciones,SUM(hecho_hora[ops_expuestas])
